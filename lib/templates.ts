@@ -11,8 +11,14 @@ export const resumeTemplates: TemplateConfig[] = [
     // layout of the two, so it can afford slightly higher caps.
     maxSkills: 10,
     maxExperienceEntries: 4,
+    maxEducationEntries: 4, // e.g. high school, college, graduation, masters
     summaryWordLimit: 45,
     experienceDescriptionWordLimit: 30,
+    // Single-column layout flows onto a second page cleanly — no sidebar
+    // to break or leave half-empty.
+    supportsMultiPage: true,
+    multiPageMaxExperienceEntries: 8,
+    multiPageMaxEducationEntries: 6,
   },
   {
     id: 'template-2',
@@ -25,8 +31,12 @@ export const resumeTemplates: TemplateConfig[] = [
     // block, and languages — so it runs out of vertical room faster.
     maxSkills: 6,
     maxExperienceEntries: 3,
+    maxEducationEntries: 3, // tighter than template-1: shares the same main
+    // column with Experience, no dedicated sidebar space for it.
     summaryWordLimit: 40,
     experienceDescriptionWordLimit: 25,
+    // Sidebar layout doesn't split across pages cleanly — stays single-page.
+    supportsMultiPage: false,
   },
 ];
 

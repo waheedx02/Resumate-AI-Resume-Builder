@@ -120,6 +120,35 @@ export const useResumeStore = create<ResumeStore>()(
     }),
     {
       name: 'resume-builder-storage', // This is the key used in localStorage
+
+      // Bump this whenever ResumeData's shape changes in a way that old
+      // localStorage saves can't safely fill gaps for on their own.
+      version: 1,
+
+      // Zustand's default merge only shallow-merges top-level store keys —
+      // since `resumeData` is itself one key, an older save missing a
+      // field (e.g. `education`, added after some users already had data
+      // persisted) would replace the whole object and leave that field
+      // undefined instead of falling back to initialResumeData. This
+      // merge backfills anything missing at both the resumeData level and
+      // the personalInfo level, so new fields always have a safe default.
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState as Partial<ResumeStore> | null) ?? {};
+        const persistedResumeData = persisted.resumeData ?? ({} as Partial<ResumeData>);
+
+        return {
+          ...currentState,
+          ...persisted,
+          resumeData: {
+            ...currentState.resumeData,
+            ...persistedResumeData,
+            personalInfo: {
+              ...currentState.resumeData.personalInfo,
+              ...(persistedResumeData.personalInfo ?? {}),
+            },
+          },
+        };
+      },
     }
   )
 );

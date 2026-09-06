@@ -12,9 +12,21 @@ export interface TemplateConfig {
   // ever need to defensively enforce a limit themselves.
   requiresProfilePic: boolean;
   maxSkills: number;
-  maxExperienceEntries: number;
+  maxExperienceEntries: number; // the "comfortable, stays on one page" count
+  maxEducationEntries: number; // same idea, for education entries
   summaryWordLimit: number;
   experienceDescriptionWordLimit: number;
+
+  // Whether this layout degrades gracefully onto a second A4 page (e.g. a
+  // single-column layout) vs. one that would look broken multi-page (e.g.
+  // a sidebar layout that can't split cleanly). Gates whether exceeding
+  // maxExperienceEntries/maxEducationEntries just warns the user or
+  // hard-blocks them.
+  supportsMultiPage: boolean;
+  // Absolute ceilings once in multi-page mode. Only meaningful when
+  // supportsMultiPage is true — omit for single-page-only templates.
+  multiPageMaxExperienceEntries?: number;
+  multiPageMaxEducationEntries?: number;
 }
 
 // 2. Personal Information

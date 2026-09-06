@@ -30,13 +30,14 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
           resumeData.personalInfo?.email
         );
       case '/builder/experience': {
-        const hasEntry = resumeData.experience?.length > 0;
+        // Experience itself is optional — freshers/interns may have none.
+        // What's still enforced is that any entry that DOES exist stays
+        // within the selected template's word limit.
         const template = resumeTemplates.find((t) => t.id === resumeData.templateId);
         const descriptionWordLimit = template?.experienceDescriptionWordLimit ?? Infinity;
-        const noneOverLimit = (resumeData.experience ?? []).every(
+        return (resumeData.experience ?? []).every(
           (exp) => countWords(exp.description) <= descriptionWordLimit
         );
-        return hasEntry && noneOverLimit;
       }
       case '/builder/education':
         return true; // education + languages are both optional

@@ -1,6 +1,8 @@
 'use client';
 
-import { Sparkles, Plus, Trash2, Briefcase, AlertCircle } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { Sparkles, Plus, Trash2, Briefcase, AlertCircle, Pencil, Check, Info } from 'lucide-react';
 import { useResumeStore } from '@/lib/resume-store';
 import { resumeTemplates } from '@/lib/templates';
 import { useBuilderStep } from '@/lib/steps';
@@ -26,18 +28,44 @@ export default function ExperienceStep() {
   const { index, total } = useBuilderStep();
 
   const selectedTemplate = resumeTemplates.find((t) => t.id === resumeData.templateId);
-  // Fall back to generous defaults if somehow no template is selected yet,
-  // so this page never hard-crashes — though the layout should prevent
-  // reaching this step without one.
-  const maxExperienceEntries = selectedTemplate?.maxExperienceEntries ?? 4;
+  const singlePageMax = selectedTemplate?.maxExperienceEntries ?? 4;
   const descriptionWordLimit = selectedTemplate?.experienceDescriptionWordLimit ?? 30;
+  const supportsMultiPage = selectedTemplate?.supportsMultiPage ?? false;
+  const multiPageMax = selectedTemplate?.multiPageMaxExperienceEntries ?? singlePageMax;
 
   const experience = resumeData.experience ?? [];
-  const atMax = experience.length >= maxExperienceEntries;
+
+  // Single-page-only templates hard-cap at singlePageMax. Multi-page-capable
+  // templates allow past that point (with a heads-up) up to multiPageMax.
+  const effectiveMax = supportsMultiPage ? multiPageMax : singlePageMax;
+  const atMax = experience.length >= effectiveMax;
+  const willSpanMultiplePages = supportsMultiPage && experience.length >= singlePageMax;
+
+  // Tracks which entries are currently open for editing. Entries that
+  // already have a role + company (e.g. loaded from a previous session)
+  // start collapsed; anything incomplete starts open.
+  const [editingIds, setEditingIds] = useState<Set<string>>(
+    () => new Set(experience.filter((e) => !e.role || !e.company).map((e) => e.id))
+  );
+
+  const openEdit = (id: string) => setEditingIds((prev) => new Set(prev).add(id));
+  const closeEdit = (id: string) =>
+    setEditingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
 
   const handleAdd = () => {
     if (atMax) return;
-    addExperience(makeEmptyExperience());
+    const newExp = makeEmptyExperience();
+    addExperience(newExp);
+    openEdit(newExp.id);
+  };
+
+  const handleRemove = (id: string) => {
+    removeExperience(id);
+    closeEdit(id);
   };
 
   return (
@@ -51,16 +79,27 @@ export default function ExperienceStep() {
           Your work experience
         </h1>
         <p className="text-slate-400 text-sm max-w-md mx-auto">
-          Add up to {maxExperienceEntries} roles, most recent first. Keep each bullet tight —
-          it keeps your chosen template on a single page.
+          No experience yet? No problem — skip this step. Otherwise, add your roles, most
+          recent first.
         </p>
       </div>
+
+      {/* ---------- Multi-page notice ---------- */}
+      {willSpanMultiplePages && !atMax && (
+        <div className="flex items-start gap-2.5 bg-teal-400/5 border border-teal-400/20 rounded-xl px-4 py-3 mb-6">
+          <Info size={15} className="text-teal-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-300">
+            You&rsquo;ve gone past what comfortably fits on one page — your resume will now
+            flow onto a second page. {selectedTemplate?.name} is built to handle that cleanly.
+          </p>
+        </div>
+      )}
 
       {/* ---------- Empty state ---------- */}
       {experience.length === 0 && (
         <div className="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl py-14 text-center text-slate-500 mb-6">
           <Briefcase className="mx-auto mb-3 text-slate-700" size={28} />
-          <p className="text-sm">No experience added yet.</p>
+          <p className="text-sm">No experience added yet — that&rsquo;s okay.</p>
         </div>
       )}
 
@@ -69,7 +108,59 @@ export default function ExperienceStep() {
         {experience.map((exp, i) => {
           const wordCount = countWords(exp.description);
           const overLimit = wordCount > descriptionWordLimit;
+          const isEditing = editingIds.has(exp.id);
+          const canMarkDone = Boolean(exp.role && exp.company) && !overLimit;
 
+          /* ---------------- Collapsed summary card ---------------- */
+          if (!isEditing) {
+            return (
+              <div
+                key={exp.id}
+                className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex items-start justify-between gap-4"
+              >
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-white text-sm">
+                    {exp.role}{' '}
+                    <span className="text-slate-500 font-normal">· {exp.company}</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {exp.startDate} – {exp.endDate}
+                  </p>
+                  {exp.description && (
+                    <ul className="mt-2 space-y-0.5 text-xs text-slate-400">
+                      {exp.description
+                        .split('\n')
+                        .filter(Boolean)
+                        .map((line, li) => (
+                          <li key={li} className="flex gap-1.5">
+                            <span className="text-teal-500">•</span>
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(exp.id)}
+                    className="inline-flex items-center gap-1 text-xs text-teal-400 hover:text-teal-300 transition"
+                  >
+                    <Pencil size={12} /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(exp.id)}
+                    className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-400 transition"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          /* ------------------- Editable form card ------------------- */
           return (
             <div
               key={exp.id}
@@ -81,7 +172,7 @@ export default function ExperienceStep() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => removeExperience(exp.id)}
+                  onClick={() => handleRemove(exp.id)}
                   className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-400 transition"
                 >
                   <Trash2 size={13} /> Remove
@@ -153,19 +244,35 @@ export default function ExperienceStep() {
                   ) : (
                     <span />
                   )}
-                  <p
-                    className={`text-[11px] ${overLimit ? 'text-red-400' : 'text-slate-500'}`}
-                  >
+                  <p className={`text-[11px] ${overLimit ? 'text-red-400' : 'text-slate-500'}`}>
                     {wordCount}/{descriptionWordLimit} words
                   </p>
                 </div>
               </Field>
+
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => closeEdit(exp.id)}
+                  disabled={!canMarkDone}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-400 text-slate-950 text-xs font-bold hover:bg-teal-300 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Check size={13} /> Done
+                </button>
+                {!canMarkDone && (
+                  <p className="text-[11px] text-slate-500 mt-1.5">
+                    {overLimit
+                      ? 'Get the description under the word limit to mark this done.'
+                      : 'Add a job title and company to mark this done.'}
+                  </p>
+                )}
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* ---------- Add button ---------- */}
+      {/* ---------- Add button / cap messaging ---------- */}
       <div className="mt-6">
         <button
           type="button"
@@ -175,9 +282,21 @@ export default function ExperienceStep() {
         >
           <Plus size={15} /> Add another role
         </button>
-        {atMax && (
+
+        {atMax && !supportsMultiPage && (
           <p className="text-[11px] text-slate-500 text-center mt-2">
-            You&rsquo;ve reached the {maxExperienceEntries}-role limit for this template.
+            {selectedTemplate?.name ?? 'This template'} fits best on a single page, so it&rsquo;s
+            capped at {singlePageMax} roles.{' '}
+            <Link href="/builder/templates" className="text-teal-400 hover:underline">
+              Switch to a multi-page template
+            </Link>{' '}
+            to add more.
+          </p>
+        )}
+
+        {atMax && supportsMultiPage && (
+          <p className="text-[11px] text-slate-500 text-center mt-2">
+            You&rsquo;ve reached the {multiPageMax}-role limit for this template.
           </p>
         )}
       </div>
