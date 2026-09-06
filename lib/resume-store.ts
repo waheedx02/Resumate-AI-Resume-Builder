@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-// Adjust the import path if your types folder is located elsewhere
 import { ResumeStore, ResumeData } from '../types/resume';
 
 // Define the initial empty state outside the store for cleaner code
@@ -20,7 +19,7 @@ const initialResumeData: ResumeData = {
   experienceLevel: '',
   education: [],
   skills: [],
-  languages: ['English'], // Sensible default — most users can build from here
+  languages: ['English'],
   tools: [],
 };
 
@@ -125,10 +124,7 @@ export const useResumeStore = create<ResumeStore>()(
         })),
     }),
     {
-      name: 'resume-builder-storage', // This is the key used in localStorage
-
-      // Bump this whenever ResumeData's shape changes in a way that old
-      // localStorage saves can't safely fill gaps for on their own.
+      name: 'resume-builder-storage', 
       version: 1,
 
       // Zustand's default merge only shallow-merges top-level store keys —

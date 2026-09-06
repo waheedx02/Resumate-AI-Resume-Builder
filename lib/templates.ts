@@ -26,9 +26,6 @@ export const resumeTemplates: TemplateConfig[] = [
     badge: 'New',
     requiresProfilePic: true,
     maxSkills: 10,
-    // NOTE: Template2.tsx has no Tools section in its JSX yet, so this cap
-    // has no visual effect until that section is added — flagged for
-    // Claude/you to revisit rather than silently capping unused data.
     maxTools: 4,
     maxExperienceEntries: 3,
     maxEducationEntries: 3, // tighter than template-1: shares the same main

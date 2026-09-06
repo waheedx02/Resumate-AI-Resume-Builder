@@ -1,4 +1,3 @@
-// lib/gemini.ts
 import { GoogleGenAI } from '@google/genai';
 
 type UserData = Record<string, unknown>;

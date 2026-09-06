@@ -74,6 +74,7 @@ const PREVIEW_DATA = {
   skills: ['User research', 'Design systems', 'Prototyping', 'Figma', 'Cross-functional leadership'],
   tools: ['Figma, Sketch', 'React, HTML/CSS', 'Notion, Linear'],
   languages: ['English', 'Spanish'],
+  experienceLevel: '10+ years',
 };
 
 /* ------------------------------------------------------------------ */
