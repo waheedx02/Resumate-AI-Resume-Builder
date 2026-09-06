@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Mail, Phone, CircleUserRound } from 'lucide-react';
+import { Mail, Phone, CircleUserIcon } from 'lucide-react';
 import { ResumeData } from '../../types/resume';
 
 /* ------------------------------------------------------------------ */
@@ -27,9 +27,10 @@ function MainHeading({ children }: { children: React.ReactNode }) {
 }
 
 export default function Template2({ data }: { data: ResumeData }) {
-  const { personalInfo, experience, summary, education, skills, languages } = data;
+  const { personalInfo, experience, summary, education, skills, tools, languages } = data;
 
   const safeLanguages = languages ?? [];
+  const safeTools = tools ?? [];
 
   const firstName = personalInfo?.firstName || 'Your';
   const lastName = personalInfo?.lastName || 'Name';
@@ -39,11 +40,11 @@ export default function Template2({ data }: { data: ResumeData }) {
   const contactItems = [
     personalInfo?.mobile && { icon: <Phone size={12} />, text: personalInfo.mobile },
     personalInfo?.email && { icon: <Mail size={12} />, text: personalInfo.email },
-    personalInfo?.linkedin && { icon: <CircleUserRound size={12} />, text: personalInfo.linkedin },
+    personalInfo?.linkedin && { icon: <CircleUserIcon size={12} />, text: personalInfo.linkedin },
   ].filter(Boolean) as { icon: React.ReactNode; text: string }[];
 
   return (
-    <div className="bg-white text-slate-800 font-sans min-h-[1050px] flex">
+    <div className="bg-white text-slate-800 font-sans min-h-[1050px] flex text-[13px]">
       {/* -------------------------- Sidebar --------------------------- */}
       <aside className="w-[34%] bg-slate-800 text-slate-200 p-7 flex flex-col gap-6">
         {/* Avatar */}
@@ -88,6 +89,21 @@ export default function Template2({ data }: { data: ResumeData }) {
                 <li key={i} className="flex gap-1.5">
                   <span className="text-blue-400">›</span>
                   <span>{s}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Tools */}
+        {safeTools.length > 0 && (
+          <div>
+            <SidebarHeading>Tools</SidebarHeading>
+            <ul className="space-y-1.5 text-[11.5px] text-slate-300">
+              {safeTools.map((t, i) => (
+                <li key={i} className="flex gap-1.5">
+                  <span className="text-blue-400">›</span>
+                  <span>{t}</span>
                 </li>
               ))}
             </ul>

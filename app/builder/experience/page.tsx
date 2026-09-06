@@ -25,6 +25,7 @@ export default function ExperienceStep() {
   const addExperience = useResumeStore((state) => state.addExperience);
   const updateExperience = useResumeStore((state) => state.updateExperience);
   const removeExperience = useResumeStore((state) => state.removeExperience);
+  const updateExperienceLevel = useResumeStore((state) => state.updateExperienceLevel);
   const { index, total } = useBuilderStep();
 
   const selectedTemplate = resumeTemplates.find((t) => t.id === resumeData.templateId);
@@ -81,6 +82,30 @@ export default function ExperienceStep() {
         <p className="text-slate-400 text-sm max-w-md mx-auto">
           No experience yet? No problem — skip this step. Otherwise, add your roles, most
           recent first.
+        </p>
+      </div>
+
+      {/* ---------- Total experience level ---------- */}
+      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 mb-6">
+        <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+          Total experience
+        </label>
+        <select
+          value={resumeData.experienceLevel ?? ''}
+          onChange={(e) => updateExperienceLevel(e.target.value)}
+          className={inputClasses}
+        >
+          <option value="">Select one…</option>
+          <option value="Fresher">Fresher / new to this field</option>
+          <option value="<1 year">Less than 1 year</option>
+          <option value="1-2 years">1–2 years</option>
+          <option value="3-5 years">3–5 years</option>
+          <option value="5-10 years">5–10 years</option>
+          <option value="10+ years">10+ years</option>
+        </select>
+        <p className="text-[11px] text-slate-500 mt-1.5">
+          Helps the AI summary reflect your actual seniority — freshers get summaries that
+          highlight potential, not fabricated experience.
         </p>
       </div>
 

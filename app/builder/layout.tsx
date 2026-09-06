@@ -43,8 +43,11 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
         return true; // education + languages are both optional
       case '/builder/skills':
         return resumeData.skills?.length > 0; // tools (same page) stay optional
-      case '/builder/ai-summary':
-        return Boolean(resumeData.summary);
+      case '/builder/ai-summary': {
+        const template = resumeTemplates.find((t) => t.id === resumeData.templateId);
+        const summaryWordLimit = template?.summaryWordLimit ?? Infinity;
+        return Boolean(resumeData.summary) && countWords(resumeData.summary) <= summaryWordLimit;
+      }
       default:
         return true;
     }

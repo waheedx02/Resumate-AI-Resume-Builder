@@ -7,9 +7,8 @@ export const resumeTemplates: TemplateConfig[] = [
     description: 'A sleek, single-column design suited for software engineers and tech professionals.',
     badge: 'Popular',
     requiresProfilePic: false,
-    // Single column, skills render as wrapping badges — most space-efficient
-    // layout of the two, so it can afford slightly higher caps.
     maxSkills: 10,
+    maxTools: 6,
     maxExperienceEntries: 4,
     maxEducationEntries: 4, // e.g. high school, college, graduation, masters
     summaryWordLimit: 45,
@@ -26,10 +25,11 @@ export const resumeTemplates: TemplateConfig[] = [
     description: 'A elegant, bold header style designed for managers, marketers, and lead roles.',
     badge: 'New',
     requiresProfilePic: true,
-    // Sidebar layout: skills render as a vertical list (one per line, not
-    // wrapping badges) and the sidebar also carries the avatar, contact
-    // block, and languages — so it runs out of vertical room faster.
-    maxSkills: 6,
+    maxSkills: 10,
+    // NOTE: Template2.tsx has no Tools section in its JSX yet, so this cap
+    // has no visual effect until that section is added — flagged for
+    // Claude/you to revisit rather than silently capping unused data.
+    maxTools: 4,
     maxExperienceEntries: 3,
     maxEducationEntries: 3, // tighter than template-1: shares the same main
     // column with Experience, no dedicated sidebar space for it.

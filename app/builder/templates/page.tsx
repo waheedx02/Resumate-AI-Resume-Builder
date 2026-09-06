@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
-import { Check, Search, Sparkles, ChevronRight, FileText } from 'lucide-react';
+import { Check, Search, Sparkles, ChevronRight, FileText, FileStack, File } from 'lucide-react';
 import { useResumeStore } from '@/lib/resume-store';
 import { resumeTemplates } from '@/lib/templates';
 import { useBuilderStep } from '@/lib/steps';
@@ -17,6 +17,8 @@ const CARD_WIDTH = 272;
 const DOC_WIDTH = 595;
 const CROP_HEIGHT = 330;
 const SCALE = CARD_WIDTH / DOC_WIDTH;
+
+type PageFilter = 'all' | 'single' | 'multi';
 
 // Fixed reference content for every template card. This is intentionally
 // NOT merged with the user's real resumeData — the templates page is a
@@ -96,26 +98,32 @@ export default function TemplatesStep() {
   const { index, total } = useBuilderStep();
 
   const [query, setQuery] = useState('');
+  const [pageFilter, setPageFilter] = useState<PageFilter>('all');
   const [entering, setEntering] = useState(true);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // const [focusedIndex, setFocusedIndex] = useState(-1);
 
   useEffect(() => {
     const t = setTimeout(() => setEntering(false), 50);
     return () => clearTimeout(t);
   }, []);
 
-  /* Filter templates by search query */
+  /* Filter templates by search query + page-count filter */
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return resumeTemplates;
-    return resumeTemplates.filter(
-      (t) =>
+    return resumeTemplates.filter((t) => {
+      const matchesQuery =
+        !q ||
         t.name.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
-        t.id.toLowerCase().includes(q),
-    );
-  }, [query]);
+        t.id.toLowerCase().includes(q);
+
+      const matchesPageFilter =
+        pageFilter === 'all' ||
+        (pageFilter === 'multi' ? t.supportsMultiPage : !t.supportsMultiPage);
+
+      return matchesQuery && matchesPageFilter;
+    });
+  }, [query, pageFilter]);
 
   const handleSelectTemplate = useCallback((id: string) => setTemplateId(id), [setTemplateId]);
 
@@ -171,12 +179,13 @@ export default function TemplatesStep() {
           Pick the layout your experience deserves
         </h1>
         <p className="text-slate-400 text-sm max-w-md mx-auto">
-          Every template is ATS-friendly and built to fit one page. Switch anytime before you export.
+          Single-page templates are the tightest, most ATS-friendly option. Multi-page
+          templates give more experienced candidates room to grow.
         </p>
       </div>
 
       {/* ---------- Search ---------- */}
-      <div className="relative max-w-sm mx-auto mb-10">
+      <div className="relative max-w-sm mx-auto mb-5">
         <Search
           size={15}
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
@@ -188,6 +197,30 @@ export default function TemplatesStep() {
           placeholder="Search templates…"
           className="w-full bg-slate-900/60 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-400/50 focus:ring-2 focus:ring-teal-400/20 transition"
         />
+      </div>
+
+      {/* ---------- Page-count filter ---------- */}
+      <div className="flex items-center justify-center gap-2 mb-10">
+        {(
+          [
+            { key: 'all', label: 'All templates' },
+            { key: 'single', label: 'Single-page' },
+            { key: 'multi', label: 'Multi-page' },
+          ] as { key: PageFilter; label: string }[]
+        ).map((opt) => (
+          <button
+            key={opt.key}
+            type="button"
+            onClick={() => setPageFilter(opt.key)}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+              pageFilter === opt.key
+                ? 'bg-teal-400/10 border-teal-400 text-teal-400'
+                : 'border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
 
       {/* ---------- Grid ---------- */}
@@ -261,13 +294,25 @@ export default function TemplatesStep() {
                 {/* Info panel */}
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
-                    <h3
-                      className={`text-base font-bold mb-1 transition-colors ${
-                        isSelected ? 'text-teal-400' : 'text-white group-hover:text-teal-400'
-                      }`}
-                    >
-                      {tmpl.name}
-                    </h3>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3
+                        className={`text-base font-bold transition-colors ${
+                          isSelected ? 'text-teal-400' : 'text-white group-hover:text-teal-400'
+                        }`}
+                      >
+                        {tmpl.name}
+                      </h3>
+                      <span
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold uppercase tracking-wide shrink-0 ${
+                          tmpl.supportsMultiPage
+                            ? 'bg-teal-400/10 text-teal-400'
+                            : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {tmpl.supportsMultiPage ? <FileStack size={10} /> : <File size={10} />}
+                        {tmpl.supportsMultiPage ? 'Multi-page' : 'Single-page'}
+                      </span>
+                    </div>
                     <p className="text-xs text-slate-400 leading-relaxed">{tmpl.description}</p>
                   </div>
                   <button

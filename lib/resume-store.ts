@@ -17,9 +17,10 @@ const initialResumeData: ResumeData = {
   },
   summary: '',
   experience: [],
+  experienceLevel: '',
   education: [],
   skills: [],
-  languages: [],
+  languages: ['English'], // Sensible default — most users can build from here
   tools: [],
 };
 
@@ -73,6 +74,11 @@ export const useResumeStore = create<ResumeStore>()(
             ...state.resumeData,
             experience: state.resumeData.experience.filter((exp) => exp.id !== id),
           },
+        })),
+
+      updateExperienceLevel: (level) =>
+        set((state) => ({
+          resumeData: { ...state.resumeData, experienceLevel: level },
         })),
 
       // --- Education Array Actions ---

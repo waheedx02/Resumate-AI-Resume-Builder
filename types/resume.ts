@@ -12,6 +12,7 @@ export interface TemplateConfig {
   // ever need to defensively enforce a limit themselves.
   requiresProfilePic: boolean;
   maxSkills: number;
+  maxTools: number;
   maxExperienceEntries: number; // the "comfortable, stays on one page" count
   maxEducationEntries: number; // same idea, for education entries
   summaryWordLimit: number;
@@ -65,6 +66,10 @@ export interface ResumeData {
   personalInfo: PersonalInfo;
   summary: string; // AI generated — renamed from professionalSummary
   experience: Experience[];
+  // Total experience level, e.g. "Fresher" or "3-5 years" — feeds the AI
+  // summary prompt so it reflects actual seniority. Separate from
+  // per-entry Experience dates since a fresher may still have internships.
+  experienceLevel: string;
   education: Education[];
   skills: string[];
   languages: string[];
@@ -84,6 +89,7 @@ export interface ResumeStore {
   addExperience: (experience: Experience) => void;
   updateExperience: (id: string, experience: Partial<Experience>) => void;
   removeExperience: (id: string) => void;
+  updateExperienceLevel: (level: string) => void;
 
   // Education Array Actions
   addEducation: (education: Education) => void;
