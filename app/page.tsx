@@ -1,420 +1,382 @@
-import Link from "next/link";
+'use client';
 
-export default function ResuMateLanding() {
-  const features = [
-    {
-      icon: '🤖',
-      title: 'AI Resume Writer',
-      desc: 'Speak your experience and watch AI craft professional bullet points, summaries, and skills sections tailored to your target role.',
-    },
-    {
-      icon: '🎯',
-      title: 'Job Description Tailoring',
-      desc: 'Paste any job posting and our AI instantly rewrites your resume with the exact keywords and skills recruiters are hunting for.',
-    },
-    {
-      icon: '📊',
-      title: 'Live ATS Score',
-      desc: "Get real-time feedback on your resume's ATS compatibility. See your score improve as you edit — no more guessing.",
-    },
-    {
-      icon: '✍️',
-      title: 'Smart Bullet Rewriter',
-      desc: 'Stuck on a bullet point? Get 3 sharper alternatives — simplify, elevate, or highlight quantifiable impact instantly.',
-    },
-    {
-      icon: '📝',
-      title: 'Cover Letter Generator',
-      desc: 'Generate personalized cover letters matched to any job description in seconds. Never write from scratch again.',
-    },
-    {
-      icon: '🌍',
-      title: '40+ Languages',
-      desc: 'Build resumes in any language with RTL support. Translate your entire resume with one click while keeping perfect formatting.',
-    },
-  ];
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowRight, Sparkles, FileText, Zap, Eye, Download, CheckCircle2,
+  LayoutTemplate, User, Briefcase, GraduationCap, Wand2, ListChecks,
+  ShieldCheck, Star, ChevronDown,
+} from 'lucide-react';
 
-  const steps = [
-    {
-      number: '1',
-      title: 'Tell Us Your Story',
-      desc: 'Upload your old resume, paste your LinkedIn, or simply chat with our AI about your work experience and career goals.',
-    },
-    {
-      number: '2',
-      title: 'AI Builds & Optimizes',
-      desc: 'Our AI structures your content, suggests powerful language, quantifies achievements, and ensures ATS compatibility.',
-    },
-    {
-      number: '3',
-      title: 'Download & Apply',
-      desc: 'Export as PDF or DOCX. Use the job tailor to match any posting. Track applications and ace the interview.',
-    },
-  ];
+/* ------------------------------------------------------------------ */
+/*  Config                                                             */
+/* ------------------------------------------------------------------ */
+const START_URL = '/builder/templates';
 
-  const templates = [
-    {
-      name: 'Modern Professional',
-      meta: 'Clean lines, strong hierarchy',
-      tag: 'Most Popular',
-      layout: 'modern',
-    },
-    {
-      name: 'Harvard Standard',
-      meta: 'Education-first, conservative',
-      tag: 'Ivy League Trusted',
-      layout: 'harvard',
-    },
-    {
-      name: 'Tech Specialist',
-      meta: 'Skills-forward, developer focus',
-      tag: 'Engineer Favorite',
-      layout: 'tech',
-    },
-  ];
+const FEATURES = [
+  {
+    icon: <Zap size={20} />,
+    title: 'Build in 7 simple steps',
+    text: 'A guided flow from template to PDF. No blank-page panic — just fill in each step and keep moving.',
+  },
+  {
+    icon: <Eye size={20} />,
+    title: 'Live preview',
+    text: 'Watch your resume render in real time as you type. What you see is exactly what recruiters get.',
+  },
+  {
+    icon: <ShieldCheck size={20} />,
+    title: 'ATS-friendly by default',
+    text: 'Every template uses clean, parseable structure so applicant tracking systems never drop your resume.',
+  },
+  {
+    icon: <Wand2 size={20} />,
+    title: 'AI-powered summaries',
+    text: 'Turn rough notes into a sharp professional summary with one click. You approve every word.',
+  },
+  {
+    icon: <FileText size={20} />,
+    title: 'Fits on one page',
+    text: 'Smart layout keeps your experience tight and scannable — the way hiring managers prefer it.',
+  },
+  {
+    icon: <Download size={20} />,
+    title: 'Export to PDF, free',
+    text: 'Download a crisp, print-ready PDF instantly. No watermarks, no paywall, no email required.',
+  },
+];
 
-  const testimonials = [
-    {
-      stars: 5,
-      text: '"I went from zero callbacks to three interviews in one week. The job tailoring feature matched my resume perfectly to each posting. Game changer!"',
-      initials: 'SM',
-      name: 'Sarah Mitchell',
-      role: 'Product Manager @ Spotify',
-    },
-    {
-      stars: 5,
-      text: '"The ATS score feature alone is worth it. I discovered my old resume was missing critical keywords. After optimizing, I finally started hearing back."',
-      initials: 'JC',
-      name: 'James Chen',
-      role: 'Software Engineer @ Stripe',
-    },
-    {
-      stars: 5,
-      text: '"As a career changer, I struggled to frame my experience. ResuMate\'s AI rewrote my bullets to highlight transferable skills. Landed my dream role!"',
-      initials: 'AR',
-      name: 'Aisha Rodriguez',
-      role: 'UX Designer @ Airbnb',
-    },
-  ];
+const STEPS = [
+  { icon: <LayoutTemplate size={16} />, label: 'Template', desc: 'Pick your layout' },
+  { icon: <User size={16} />, label: 'Personal Info', desc: 'Name & contact' },
+  { icon: <Briefcase size={16} />, label: 'Experience', desc: 'Roles & impact' },
+  { icon: <GraduationCap size={16} />, label: 'Education', desc: 'Degrees & certs' },
+  { icon: <ListChecks size={16} />, label: 'Skills', desc: 'Tools & strengths' },
+  { icon: <Sparkles size={16} />, label: 'AI Summary', desc: 'Polish your story' },
+  { icon: <FileText size={16} />, label: 'Preview', desc: 'Export your PDF' },
+];
 
-  const navLinks = [
-    { label: 'Features', href: '#features' },
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Templates', href: '#templates' },
-  ];
+const FAQS = [
+  {
+    q: 'Is ResuMate really free?',
+    a: 'Yes — every template, every feature, and PDF export are completely free. No credit card, no trial, no hidden paywall.',
+  },
+  {
+    q: 'Will my resume pass ATS screening?',
+    a: 'All templates are built with ATS-safe structure: real text (not images), standard section headings, and clean single-column parsing where it matters.',
+  },
+  {
+    q: 'Can I switch templates after I start?',
+    a: 'Absolutely. Your content lives independently from the layout, so you can switch templates anytime before you export — nothing is lost.',
+  },
+  {
+    q: 'Do I need to create an account?',
+    a: 'No. Start building right away. Your progress is saved in your browser as you go.',
+  },
+];
 
-  const stats = [
-    { number: '4.3', suffix: 'M+', label: 'Resumes Created' },
-    { number: '94', suffix: '%', label: 'ATS Pass Rate' },
-    { number: '200', suffix: '+', label: 'Pro Templates' },
-    { number: '3', suffix: 'x', label: 'More Interviews' },
-  ];
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
+export default function LandingPage() {
+  const router = useRouter();
+  const [showSticky, setShowSticky] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const footerLinks = {
-    Product: ['AI Resume Builder', 'ATS Checker', 'Cover Letters', 'Templates'],
-    Resources: ['Resume Examples', 'Career Blog', 'Interview Prep', 'Job Search Guide', 'Help Center'],
-    Company: ['About Us', 'Careers', 'Privacy', 'Terms', 'Contact'],
-  };
+  useEffect(() => {
+    const onScroll = () => setShowSticky(window.scrollY > 420);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  // Inline keyframes for animations not available in Tailwind
-  const keyframes = `
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes barFill {
-      from { width: 0; }
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  `;
+  const go = () => router.push(START_URL);
 
   return (
-    <div className="min-h-screen font-sans text-slate-800 overflow-x-hidden" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}>
-      <style>{keyframes}</style>
-
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style={{ background: 'rgba(10, 22, 40, 0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-[72px]">
-          <a href="#" className="flex items-center gap-2.5 no-underline">
-            <div className="w-9 h-9 rounded-[10px] flex items-center justify-center text-white font-extrabold text-lg" style={{ background: 'linear-gradient(135deg, #14b8a6, #2dd4bf)' }}>R</div>
-            <div className="text-[22px] font-extrabold text-white tracking-[-0.5px]">
+    <div className="min-h-screen bg-[#0B1220] text-slate-200 font-sans overflow-x-hidden">
+      {/* ============================ NAV ============================ */}
+      <nav className="fixed top-0 inset-x-0 z-40 bg-[#0B1220]/80 backdrop-blur-xl border-b border-slate-800/60">
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+          <a href="#" className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-teal-400 flex items-center justify-center text-slate-950 text-lg font-extrabold shadow-lg shadow-teal-400/20">
+              R
+            </span>
+            <span className="text-lg font-bold text-white tracking-tight">
               Resu<span className="text-teal-400">Mate</span>
-            </div>
+            </span>
           </a>
-          <ul className="hidden md:flex items-center gap-9 list-none">
-            {navLinks.map((link) => (
-              <li key={link.label}>
-                <a href={link.href} className="text-slate-300 text-sm font-medium no-underline hover:text-white transition-colors duration-200">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <button className="md:hidden bg-none border-none text-white text-2xl cursor-pointer">☰</button>
+
+          <div className="hidden md:flex items-center gap-8 text-sm text-slate-400">
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-white transition-colors">How it works</a>
+            <a href="#templates" className="hover:text-white transition-colors">Templates</a>
+            <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
+          </div>
+
+          <button
+            onClick={go}
+            className="flex items-center gap-1.5 bg-teal-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20"
+          >
+            Build Your Resume — Free <ArrowRight size={14} />
+          </button>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="min-h-screen flex items-center pt-[120px] pb-20 px-6 relative overflow-hidden" style={{ background: 'linear-gradient(160deg, #0a1628 0%, #0f1d33 40%, #162544 100%)' }}>
-        <div className="absolute top-[-50%] right-[-20%] w-[800px] h-[800px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(20, 184, 166, 0.08) 0%, transparent 70%)' }}></div>
-        <div className="absolute bottom-[-30%] left-[-10%] w-[600px] h-[600px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(45, 212, 191, 0.05) 0%, transparent 70%)' }}></div>
-        
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-[60px] items-center relative z-10">
-          <div className="text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-[18px] py-2 rounded-full text-[13px] font-semibold mb-7 mx-auto lg:mx-0" style={{ background: 'rgba(20, 184, 166, 0.12)', border: '1px solid rgba(20, 184, 166, 0.25)', color: '#5eead4', animation: 'fadeInUp 0.6s ease' }}>
-              <span className="w-2 h-2 rounded-full bg-teal-400" style={{ animation: 'pulse 2s infinite' }}></span>
-              AI-Powered Resume Builder
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-[64px] font-extrabold text-white leading-[1.1] tracking-[-1.5px] mb-6" style={{ animation: 'fadeInUp 0.6s ease 0.1s both' }}>
-              Build Resumes That<br />
-              <span className="bg-gradient-to-r from-teal-400 to-teal-300 bg-clip-text text-transparent">Get You Hired.</span>
-            </h1>
-            <p className="text-lg text-slate-400 leading-relaxed max-w-[520px] mb-9 mx-auto lg:mx-0" style={{ animation: 'fadeInUp 0.6s ease 0.2s both' }}>
-              AI writes, optimizes, and scores your resume in real-time. 
-              ATS-friendly templates, keyword targeting, and job tailoring — 
-              everything you need to land interviews faster.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 mb-12 justify-center lg:justify-start" style={{ animation: 'fadeInUp 0.6s ease 0.3s both' }}>
-              <Link href="/builder/templates" className="inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 no-underline" style={{ background: 'linear-gradient(135deg, #14b8a6, #0d9488)', boxShadow: '0 4px 20px rgba(20, 184, 166, 0.3)' }}>
-                Build Your Resume Free →
-              </Link>
-              <a href="#how-it-works" className="inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl text-base font-semibold text-white border border-white/20 hover:border-teal-400 hover:text-[] transition-all duration-300 no-underline">
-                See How It Works
-              </a>
-            </div>
-            <div className="flex items-center gap-4 justify-center lg:justify-start" style={{ animation: 'fadeInUp 0.6s ease 0.4s both' }}>
-              <div className="flex">
-                {['https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face', 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face'].map((src, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={i} src={src} alt="User" className="w-10 h-10 rounded-full border-[3px] border-[#0f1d33] -ml-3 first:ml-0 object-cover" />
-                ))}
-              </div>
-              <div>
-                <div className="text-amber-400 text-sm mb-1">★★★★★</div>
-                <div className="text-slate-400 text-sm">
-                  <strong className="text-white font-semibold">4.9/5</strong> from <strong className="text-white font-semibold">12,000+</strong> job seekers
-                </div>
-              </div>
-            </div>
+      {/* ============================ HERO ============================ */}
+      <header className="relative pt-36 pb-24 px-5">
+        {/* glow accents */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-teal-500/10 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="relative max-w-4xl mx-auto text-center space-y-7">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-400/10 text-teal-300 text-xs font-semibold rounded-full border border-teal-400/20">
+            <Sparkles size={12} /> 100% free · No sign-up required
+          </span>
+
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+            Build a resume that
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-emerald-400">
+              gets you hired
+            </span>
+          </h1>
+
+          <p className="text-slate-400 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+            ResuMate walks you through 7 quick steps — pick a template, add your details, and export a
+            polished, ATS-friendly PDF. Free, forever.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button
+              onClick={go}
+              className="group flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-7 py-3.5 rounded-xl hover:bg-teal-300 transition-all shadow-xl shadow-teal-400/25 text-base"
+            >
+              Build Your Resume — Free
+              <ArrowRight size={17} className="group-hover:translate-x-0.5 transition-transform" />
+            </button>
+            <a
+              href="#templates"
+              className="flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-slate-200 border border-slate-700 bg-slate-900/60 hover:bg-slate-800 hover:border-slate-600 transition-all"
+            >
+              <LayoutTemplate size={15} /> See templates
+            </a>
           </div>
-          
-          <div className="hidden lg:block relative" style={{ animation: 'fadeInUp 0.8s ease 0.3s both' }}>
-            <div className="bg-white rounded-2xl p-8 max-w-[480px] ml-auto transition-transform duration-400 hover:rotate-0 hover:scale-[1.02]" style={{ boxShadow: '0 40px 80px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1)', transform: 'rotate(2deg)' }}>
-              <div className="absolute -top-4 -right-4 px-5 py-2.5 rounded-full text-[13px] font-bold text-white" style={{ background: 'linear-gradient(135deg, #14b8a6, #0d9488)', boxShadow: '0 8px 24px rgba(20, 184, 166, 0.4)', animation: 'float 3s ease-in-out infinite' }}>
-                AI Optimized ✨
-              </div>
-              <div className="flex items-center gap-4 mb-5 pb-4 border-b-2 border-slate-100">
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl" style={{ background: 'linear-gradient(135deg, #14b8a6, #2dd4bf)' }}>JD</div>
-                <div>
-                  <div className="text-xl font-bold text-[#0a1628]">Jane Doe</div>
-                  <div className="text-[13px] text-slate-500">Senior Product Manager</div>
-                </div>
-              </div>
-              {[
-                { label: 'ATS Score', width: 'w-[90%]', delay: '1s' },
-                { label: 'Keyword Match', width: 'w-[75%]', delay: '1.3s' },
-                { label: 'Impact Score', width: 'w-[60%]', delay: '1.6s' },
-              ].map((item) => (
-                <div key={item.label} className="mb-4">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-teal-600 mb-2">{item.label}</div>
-                  <div className="h-2.5 bg-slate-100 rounded-md overflow-hidden">
-                    <div className="h-full rounded-md" style={{ width: '0', background: 'linear-gradient(90deg, #14b8a6, #2dd4bf)', animation: `barFill 2s ease ${item.delay} forwards` }}></div>
+
+          {/* trust row */}
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-[13px] text-slate-500">
+            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-teal-400" /> ATS-friendly templates</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-teal-400" /> Free PDF export</span>
+            <span className="flex items-center gap-1.5">
+              <span className="flex text-teal-400">
+                {[...Array(5)].map((_, i) => <Star key={i} size={13} fill="currentColor" />)}
+              </span>
+              Loved by job seekers
+            </span>
+          </div>
+        </div>
+
+        {/* hero mock */}
+        <div className="relative max-w-3xl mx-auto mt-16">
+          <div className="absolute inset-0 bg-teal-500/10 blur-[80px] rounded-full pointer-events-none" />
+          <div className="relative bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 shadow-2xl rotate-[-1deg] hover:rotate-0 transition-transform duration-500">
+            <div className="flex gap-1.5 pb-2.5 px-1">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+              <span className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
+            </div>
+            <div className="bg-white rounded-xl overflow-hidden">
+              <div className="grid grid-cols-[34%_66%] min-h-[280px]">
+                <div className="bg-slate-800 p-4 space-y-3">
+                  <div className="w-14 h-14 rounded-full bg-teal-400 mx-auto flex items-center justify-center text-slate-900 font-extrabold">JM</div>
+                  <div className="h-2 w-3/4 mx-auto bg-teal-400/80 rounded" />
+                  <div className="pt-2 space-y-1.5">
+                    <div className="h-1.5 w-full bg-slate-600 rounded" />
+                    <div className="h-1.5 w-5/6 bg-slate-600 rounded" />
+                    <div className="h-1.5 w-4/6 bg-slate-600 rounded" />
+                  </div>
+                  <div className="pt-2 text-[8px] font-bold tracking-widest text-teal-300">SKILLS</div>
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-full bg-slate-600 rounded" />
+                    <div className="h-1.5 w-3/4 bg-slate-600 rounded" />
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="absolute bottom-[60px] -left-10 bg-white rounded-xl px-5 py-3.5 flex items-center gap-3" style={{ boxShadow: '0 12px 40px rgba(0,0,0,0.15)', animation: 'float 4s ease-in-out infinite 0.5s' }}>
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-teal-500 text-base" style={{ background: 'rgba(20, 184, 166, 0.1)' }}>🎯</div>
-              <div>
-                <div className="text-[13px] font-semibold text-[#0a1628]">98% Keyword Match</div>
-                <div className="text-[11px] text-slate-500">Tailored for Job ID #4821</div>
-              </div>
-            </div>
-            <div className="absolute top-10 -right-8 bg-white rounded-xl px-5 py-3.5 flex items-center gap-3" style={{ boxShadow: '0 12px 40px rgba(0,0,0,0.15)', animation: 'float 4s ease-in-out infinite 1s' }}>
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center text-teal-500 text-base" style={{ background: 'rgba(20, 184, 166, 0.1)' }}>⚡</div>
-              <div>
-                <div className="text-[13px] font-semibold text-[#0a1628]">AI Rewrote Summary</div>
-                <div className="text-[11px] text-slate-500">+3 stronger action verbs</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Bar */}
-      <div className="py-10 px-6" style={{ background: '#0f1d33', borderTop: '1px solid rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-4xl font-extrabold text-white tracking-[-1px]">
-                {stat.number}<span className="text-[]">{stat.suffix}</span>
-              </div>
-              <div className="text-sm text-slate-400 mt-1">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Features Section */}
-      <section id="features" className="py-24 px-6" style={{ background: '#fafaf9' }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-[640px] mx-auto mb-16">
-            <div className="inline-block px-4 py-1.5 rounded-full text-[13px] font-semibold mb-4" style={{ background: 'rgba(20, 184, 166, 0.1)', color: '#0d9488' }}>Powerful Features</div>
-            <h2 className="text-3xl md:text-4xl lg:text-[44px] font-extrabold text-[#0a1628] tracking-[-1px] leading-tight mb-4">Everything You Need to Win the Job</h2>
-            <p className="text-lg text-slate-500 leading-relaxed">
-              From AI writing to ATS optimization, ResuMate packs every tool 
-              job seekers need into one intelligent platform.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => (
-              <div key={i} className="bg-white rounded-2xl p-9 border border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] hover:border-transparent relative overflow-hidden group">
-                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-teal-500 to-teal-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
-                <div className="w-[52px] h-[52px] rounded-[14px] flex items-center justify-center text-2xl mb-5 text-teal-600" style={{ background: 'linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(45, 212, 191, 0.05))' }}>{feature.icon}</div>
-                <h3 className="text-lg font-bold text-[#0a1628] mb-2.5">{feature.title}</h3>
-                <p className="text-[15px] text-slate-500 leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="py-24 px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-[640px] mx-auto mb-12">
-            <div className="inline-block px-4 py-1.5 rounded-full text-[13px] font-semibold mb-4" style={{ background: 'rgba(20, 184, 166, 0.1)', color: '#0d9488' }}>Simple Process</div>
-            <h2 className="text-3xl md:text-4xl lg:text-[44px] font-extrabold text-[#0a1628] tracking-[-1px] leading-tight mb-4">Build Your Resume in 3 Steps</h2>
-            <p className="text-lg text-slate-500 leading-relaxed">
-              No complex forms. No design headaches. Just answer a few questions 
-              and let AI handle the rest.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-            {steps.map((step, i) => (
-              <div key={i} className="relative p-10 rounded-[20px] text-center" style={{ background: '#fafaf9' }}>
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white text-[22px] font-extrabold mx-auto mb-6 relative" style={{ background: 'linear-gradient(135deg, #14b8a6, #2dd4bf)' }}>
-                  {step.number}
-                  {i < steps.length - 1 && (
-                    <div className="hidden md:block absolute top-1/2 left-full w-[calc(100%+32px)] h-0.5 -translate-y-1/2" style={{ background: 'linear-gradient(90deg, #2dd4bf, transparent)' }}></div>
-                  )}
+                <div className="p-4 space-y-3">
+                  <div className="h-3 w-1/2 bg-slate-800 rounded" />
+                  <div className="h-2 w-1/3 bg-teal-600/70 rounded" />
+                  <div className="pt-1 space-y-1.5">
+                    <div className="h-1.5 w-full bg-slate-200 rounded" />
+                    <div className="h-1.5 w-11/12 bg-slate-200 rounded" />
+                    <div className="h-1.5 w-4/5 bg-slate-200 rounded" />
+                  </div>
+                  <div className="pt-1 text-[8px] font-bold tracking-widest text-slate-700">EXPERIENCE</div>
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="border-l-2 border-teal-500/60 pl-2 space-y-1">
+                      <div className="h-1.5 w-2/3 bg-slate-700 rounded" />
+                      <div className="h-1 w-full bg-slate-200 rounded" />
+                      <div className="h-1 w-5/6 bg-slate-200 rounded" />
+                    </div>
+                  ))}
                 </div>
-                <h3 className="text-xl font-bold text-[#0a1628] mb-3">{step.title}</h3>
-                <p className="text-[15px] text-slate-500 leading-relaxed">{step.desc}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ========================== FEATURES ========================== */}
+      <section id="features" className="py-24 px-5">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center space-y-3 mb-14">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-400/10 text-teal-300 text-xs font-semibold rounded-full border border-teal-400/20">
+              <Zap size={12} /> Why ResuMate
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Everything you need. Nothing you don&apos;t.
+            </h2>
+            <p className="text-slate-400 text-sm max-w-lg mx-auto">
+              No bloated editors, no upsells. Just a fast path from your experience to a great-looking resume.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FEATURES.map((f) => (
+              <div
+                key={f.title}
+                className="group bg-slate-900/60 border border-slate-800 rounded-2xl p-6 hover:border-teal-400/40 hover:bg-slate-900 transition-all duration-300"
+              >
+                <div className="w-11 h-11 rounded-xl bg-teal-400/10 border border-teal-400/20 text-teal-300 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                  {f.icon}
+                </div>
+                <h3 className="text-white font-bold mb-1.5">{f.title}</h3>
+                <p className="text-slate-400 text-[13.5px] leading-relaxed">{f.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Templates */}
-      <section id="templates" className="py-24 px-6 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #0a1628 0%, #0f1d33 100%)' }}>
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center max-w-[640px] mx-auto mb-12">
-            <div className="inline-block px-4 py-1.5 rounded-full text-[13px] font-semibold mb-4" style={{ background: 'rgba(20, 184, 166, 0.15)', color: '#5eead4' }}>Recruiter-Tested Designs</div>
-            <h2 className="text-3xl md:text-4xl lg:text-[44px] font-extrabold text-white tracking-[-1px] leading-tight mb-4">200+ ATS-Friendly Templates</h2>
-            <p className="text-lg text-slate-400 leading-relaxed">
-              Modern, classic, creative, and executive designs — all tested against 
-              real ATS parsers like Workday, Greenhouse, and Lever.
+      {/* ========================= HOW IT WORKS ======================== */}
+      <section id="how-it-works" className="py-24 px-5 bg-slate-900/30 border-y border-slate-800/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center space-y-3 mb-14">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-400/10 text-teal-300 text-xs font-semibold rounded-full border border-teal-400/20">
+              <ListChecks size={12} /> How it works
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              7 steps. One polished PDF.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+            {STEPS.map((s, i) => (
+              <div
+                key={s.label}
+                className="relative bg-slate-900/70 border border-slate-800 rounded-2xl p-4 text-center hover:border-teal-400/40 transition-colors"
+              >
+                <span className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-teal-400 text-slate-950 text-[11px] font-extrabold flex items-center justify-center">
+                  {i + 1}
+                </span>
+                <div className="w-10 h-10 mx-auto rounded-xl bg-teal-400/10 border border-teal-400/20 text-teal-300 flex items-center justify-center mb-3">
+                  {s.icon}
+                </div>
+                <h3 className="text-white text-[13px] font-bold">{s.label}</h3>
+                <p className="text-slate-500 text-[11px] mt-0.5">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center mt-10">
+            <button
+              onClick={go}
+              className="inline-flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-7 py-3 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20"
+            >
+              Start step 1 now <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================== TEMPLATES ========================== */}
+      <section id="templates" className="py-24 px-5">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center space-y-3 mb-14">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-400/10 text-teal-300 text-xs font-semibold rounded-full border border-teal-400/20">
+              <LayoutTemplate size={12} /> Templates
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Two layouts. Zero clutter.
+            </h2>
+            <p className="text-slate-400 text-sm max-w-lg mx-auto">
+              We keep it simple: two battle-tested templates that both pass ATS screening. Switch anytime.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-            {templates.map((template, i) => (
-              <div key={i} className="bg-white rounded-2xl overflow-hidden transition-all duration-400 hover:-translate-y-2 hover:scale-[1.02]" style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
-                <div className="h-[280px] bg-slate-100 relative overflow-hidden">
-                  <div className="p-5 scale-[0.85] origin-top-left h-full overflow-hidden">
-                    <div className="bg-white rounded-lg p-4 shadow-sm h-full">
-                      {template.layout === 'modern' && (
-                        <>
-                          <div className="flex gap-2.5 mb-3 pb-2 border-b border-slate-200">
-                            <div className="w-8 h-8 rounded-full bg-teal-500 flex-shrink-0"></div>
-                            <div className="flex-1">
-                              <div className="h-1.5 bg-slate-200 rounded w-[60%] mb-1"></div>
-                              <div className="h-1.5 bg-slate-200 rounded w-[40%]"></div>
-                            </div>
-                          </div>
-                          <div className="space-y-1">
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[80%]"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[40%]"></div>
-                          </div>
-                          <div className="mt-3 flex gap-2">
-                            <div className="w-[60px] h-1.5 bg-teal-500 rounded"></div>
-                            <div className="w-[40px] h-1.5 bg-slate-200 rounded"></div>
-                          </div>
-                        </>
-                      )}
-                      {template.layout === 'harvard' && (
-                        <>
-                          <div className="text-center pb-3 border-b border-slate-200">
-                            <div className="w-8 h-8 rounded-full bg-teal-500 mx-auto mb-2"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[60%] mx-auto mb-1"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[40%] mx-auto"></div>
-                          </div>
-                          <div className="mt-3 space-y-1">
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[80%]"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                          </div>
-                        </>
-                      )}
-                      {template.layout === 'tech' && (
-                        <div className="flex gap-3">
-                          <div className="w-20 flex-shrink-0">
-                            <div className="w-full h-10 rounded bg-teal-500 mb-2"></div>
-                            <div className="h-1 bg-teal-500 rounded mb-1"></div>
-                            <div className="h-1 bg-teal-500 rounded"></div>
-                          </div>
-                          <div className="flex-1 space-y-1">
-                            <div className="h-1.5 bg-slate-200 rounded w-[60%]"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-[40%]"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                            <div className="h-1.5 bg-slate-200 rounded w-full"></div>
-                          </div>
-                        </div>
-                      )}
+
+          <div className="grid sm:grid-cols-2 gap-6">
+            {[
+              { name: 'Modern Professional', tag: 'Bold header · Accent sections', badge: 'Most popular' },
+              { name: 'Classic Minimalist', tag: 'Two-column sidebar · Timeless', badge: 'New' },
+            ].map((t) => (
+              <button
+                key={t.name}
+                onClick={go}
+                className="group text-left bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden hover:border-teal-400/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-400/5"
+              >
+                <div className="relative h-44 bg-white">
+                  <div className="absolute inset-0 grid grid-cols-[34%_66%] opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div className={`p-4 space-y-2 ${t.name === 'Modern Professional' ? 'bg-white' : 'bg-slate-800'}`}>
+                      <div className={`w-8 h-8 rounded-full ${t.name === 'Modern Professional' ? 'bg-slate-200' : 'bg-teal-400'}`} />
+                      <div className={`h-1.5 w-4/5 rounded ${t.name === 'Modern Professional' ? 'bg-blue-700/70' : 'bg-teal-400/70'}`} />
+                      <div className={`h-1 w-full rounded ${t.name === 'Modern Professional' ? 'bg-slate-300' : 'bg-slate-600'}`} />
+                      <div className={`h-1 w-3/4 rounded ${t.name === 'Modern Professional' ? 'bg-slate-300' : 'bg-slate-600'}`} />
+                    </div>
+                    <div className="bg-white p-4 space-y-2">
+                      <div className={`h-2.5 w-1/2 rounded ${t.name === 'Modern Professional' ? 'bg-slate-800' : 'bg-slate-900'}`} />
+                      <div className={`h-1.5 w-1/3 rounded ${t.name === 'Modern Professional' ? 'bg-blue-700/60' : 'bg-teal-600/60'}`} />
+                      {[...Array(4)].map((_, i) => (
+                        <div key={i} className="h-1 w-full bg-slate-200 rounded" />
+                      ))}
                     </div>
                   </div>
+                  <span className="absolute top-3 right-3 bg-teal-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                    {t.badge}
+                  </span>
                 </div>
-                <div className="p-5">
-                  <div className="text-base font-bold text-[#0a1628] mb-1">{template.name}</div>
-                  <div className="text-[13px] text-slate-500">{template.meta}</div>
-                  <span className="inline-block mt-2 px-2.5 py-1 rounded-md text-[11px] font-semibold" style={{ background: 'rgba(20, 184, 166, 0.1)', color: '#0d9488' }}>{template.tag}</span>
+                <div className="p-5 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-white font-bold group-hover:text-teal-300 transition-colors">{t.name}</h3>
+                    <p className="text-slate-500 text-xs mt-0.5">{t.tag}</p>
+                  </div>
+                  <ArrowRight size={16} className="text-slate-500 group-hover:text-teal-300 group-hover:translate-x-1 transition-all" />
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-24 px-6" style={{ background: '#fafaf9' }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-[640px] mx-auto mb-12">
-            <div className="inline-block px-4 py-1.5 rounded-full text-[13px] font-semibold mb-4" style={{ background: 'rgba(20, 184, 166, 0.1)', color: '#0d9488' }}>Success Stories</div>
-            <h2 className="text-3xl md:text-4xl lg:text-[44px] font-extrabold text-[#0a1628] tracking-[-1px] leading-tight mb-4">Loved by Job Seekers Worldwide</h2>
-            <p className="text-lg text-slate-500 leading-relaxed">
-              Join thousands who transformed their job search with AI-powered resumes.
-            </p>
+      {/* ============================= FAQ ============================= */}
+      <section id="faq" className="py-24 px-5 bg-slate-900/30 border-y border-slate-800/60">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center space-y-3 mb-12">
+            <h2 className="text-3xl font-extrabold text-white tracking-tight">Frequently asked questions</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-            {testimonials.map((t, i) => (
-              <div key={i} className="bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300 hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] hover:-translate-y-1">
-                <div className="text-amber-400 text-base mb-4">{'★'.repeat(t.stars)}</div>
-                <p className="text-[15px] text-slate-600 leading-relaxed mb-5 italic">{t.text}</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-base flex-shrink-0" style={{ background: 'linear-gradient(135deg, #14b8a6, #2dd4bf)' }}>{t.initials}</div>
-                  <div>
-                    <div className="text-sm font-bold text-[#0a1628]">{t.name}</div>
-                    <div className="text-[13px] text-slate-500">{t.role}</div>
+          <div className="space-y-3">
+            {FAQS.map((f, i) => (
+              <div key={f.q} className="bg-slate-900/70 border border-slate-800 rounded-xl overflow-hidden">
+                <button
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                >
+                  <span className="text-white font-semibold text-sm">{f.q}</span>
+                  <ChevronDown
+                    size={16}
+                    className={`text-teal-400 shrink-0 transition-transform duration-300 ${openFaq === i ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                <div
+                  className={`grid transition-all duration-300 ${openFaq === i ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="px-5 pb-4 text-slate-400 text-[13.5px] leading-relaxed">{f.a}</p>
                   </div>
                 </div>
               </div>
@@ -423,55 +385,71 @@ export default function ResuMateLanding() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 px-6 text-center relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #0a1628 0%, #162544 100%)' }}>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(20, 184, 166, 0.1) 0%, transparent 70%)' }}></div>
-        <div className="max-w-[640px] mx-auto relative z-10">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white tracking-[-1px] mb-4">Ready to Land Your Dream Job?</h2>
-          <p className="text-lg text-slate-400 mb-9">Join 4.3 million job seekers who built interview-winning resumes with ResuMate AI.</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/builder/templates" className="inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl text-base font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 no-underline" style={{ background: 'linear-gradient(135deg, #14b8a6, #0d9488)', boxShadow: '0 4px 20px rgba(20, 184, 166, 0.3)' }}>
-              Build Your Resume Free →
-            </Link>
-          </div>
+      {/* ========================== FINAL CTA ========================== */}
+      <section className="py-24 px-5">
+        <div className="max-w-3xl mx-auto text-center space-y-6 relative">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[250px] bg-teal-500/10 blur-[100px] rounded-full pointer-events-none" />
+          <h2 className="relative text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Your next job starts with
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-emerald-400">
+              one great resume
+            </span>
+          </h2>
+          <p className="relative text-slate-400 text-sm max-w-md mx-auto">
+            It takes about 10 minutes. It&apos;s free. There&apos;s really no reason to put it off any longer.
+          </p>
+          <button
+            onClick={go}
+            className="relative inline-flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-8 py-4 rounded-xl hover:bg-teal-300 transition-all shadow-xl shadow-teal-400/25 text-base"
+          >
+            Build Your Resume — Free <ArrowRight size={17} />
+          </button>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-16 px-6 pt-[60px]" style={{ background: '#0a1628', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          <div className="lg:col-span-1 max-w-[300px]">
-            <div className="text-[22px] font-extrabold text-white tracking-[-0.5px] mb-4">
-              Resu<span className="text-[]">Mate</span>
-            </div>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              The AI resume builder that helps job seekers create ATS-optimized, recruiter-approved resumes in minutes. Trusted by millions worldwide.
-            </p>
+      {/* =========================== FOOTER ============================ */}
+      <footer className="border-t border-slate-800/60 py-10 px-5">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-lg bg-teal-400 flex items-center justify-center text-slate-950 text-sm font-extrabold">R</span>
+            <span className="font-bold text-white">Resu<span className="text-teal-400">Mate</span></span>
           </div>
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 className="text-white text-sm font-bold mb-5 uppercase tracking-wide">{title}</h4>
-              <ul className="space-y-2.5 list-none">
-                {links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-sm text-slate-500 no-underline hover:text-[] transition-colors duration-200">{link}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="max-w-7xl mx-auto mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-          <p className="text-[13px] text-slate-600">© 2026 ResuMate AI. All rights reserved.</p>
-          <div className="flex gap-4">
-            {['𝕏', 'in', 'f', 'ig'].map((social) => (
-              <a key={social} href="#" className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 no-underline transition-all duration-200 hover:text-[]" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                {social}
-              </a>
-            ))}
+          <p className="text-slate-500 text-xs">© {new Date().getFullYear()} ResuMate. Free resumes, forever.</p>
+          <div className="flex gap-6 text-xs text-slate-500">
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#templates" className="hover:text-white transition-colors">Templates</a>
+            <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </div>
         </div>
       </footer>
+
+      {/* ==================== STICKY CTA (on scroll) ==================== */}
+      <div
+        className={`fixed bottom-0 inset-x-0 z-50 transition-all duration-500 ${
+          showSticky ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="bg-[#0B1220]/90 backdrop-blur-xl border-t border-slate-800/80 shadow-[0_-8px_30px_rgba(0,0,0,0.45)]">
+          <div className="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="hidden sm:flex w-9 h-9 rounded-xl bg-teal-400/10 border border-teal-400/20 text-teal-300 items-center justify-center shrink-0">
+                <Sparkles size={16} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-white text-sm font-bold truncate">Ready in about 10 minutes</p>
+                <p className="text-slate-500 text-[11.5px] truncate">Free forever · No sign-up · ATS-friendly PDF</p>
+              </div>
+            </div>
+            <button
+              onClick={go}
+              className="flex items-center gap-2 bg-teal-400 text-slate-950 text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20 shrink-0"
+            >
+              Create Resume <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
