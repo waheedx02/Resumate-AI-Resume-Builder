@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Mail, Phone, CircleUserIcon } from 'lucide-react';
+import { Mail, Phone, CircleUserRound } from 'lucide-react';
 import { ResumeData } from '../../types/resume';
 
 /* ------------------------------------------------------------------ */
@@ -40,11 +40,11 @@ export default function Template2({ data }: { data: ResumeData }) {
   const contactItems = [
     personalInfo?.mobile && { icon: <Phone size={12} />, text: personalInfo.mobile },
     personalInfo?.email && { icon: <Mail size={12} />, text: personalInfo.email },
-    personalInfo?.linkedin && { icon: <CircleUserIcon size={12} />, text: personalInfo.linkedin },
+    personalInfo?.linkedin && { icon: <CircleUserRound size={12} />, text: personalInfo.linkedin },
   ].filter(Boolean) as { icon: React.ReactNode; text: string }[];
 
   return (
-    <div className="bg-white text-slate-800 font-sans min-h-[1050px] flex text-[13px]">
+    <div className="bg-white text-slate-800 font-sans min-h-[841px] flex text-[13px]">
       {/* -------------------------- Sidebar --------------------------- */}
       <aside className="w-[34%] bg-slate-800 text-slate-200 p-7 flex flex-col gap-6">
         {/* Avatar */}

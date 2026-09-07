@@ -1,5 +1,4 @@
 import { Mail, Phone, CircleUserRound } from 'lucide-react';
-
 import { ResumeData } from '../../types/resume';
 
 /* ------------------------------------------------------------------ */
@@ -29,7 +28,7 @@ export default function Template1({ data }: { data: ResumeData }) {
   ].filter(Boolean) as { icon: React.ReactNode; text: string }[];
 
   return (
-    <div className="bg-white text-slate-800 font-sans min-h-[1050px] p-9 text-[13px] leading-relaxed">
+    <div className="bg-white text-slate-800 font-sans min-h-[841px] p-9 text-[13px] leading-relaxed">
       {/* ---------------------------- Header ---------------------------- */}
       <header className="mb-6">
         <div className="flex items-start justify-between gap-6">

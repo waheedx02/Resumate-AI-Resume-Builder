@@ -45,7 +45,8 @@ export default function AiSummaryStep() {
       });
 
       if (!res.ok) {
-        throw new Error(`Request failed with status ${res.status}`);
+        const errorBody = await res.json().catch(() => null);
+        throw new Error(errorBody?.error || `Request failed with status ${res.status}`);
       }
 
       const data = await res.json();
@@ -53,7 +54,8 @@ export default function AiSummaryStep() {
       updateSummary(generated);
     } catch (err) {
       console.error(err);
-      setError('Could not generate a summary right now. You can write one yourself below.');
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      setError(`Couldn't generate a summary: ${message}. You can write one yourself below.`);
     } finally {
       setIsGenerating(false);
     }
