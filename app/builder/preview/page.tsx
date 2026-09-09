@@ -25,40 +25,94 @@ export default function PreviewStep() {
     setIsExporting(true);
     setError(null);
     try {
-      // Both imported dynamically: they touch the DOM/canvas directly, so
-      // they can only run in the browser, not during Next.js server render.
       const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
         import('html2canvas-pro'),
         import('jspdf'),
       ]);
 
       const node = resumeRef.current;
+      const nodeRect = node.getBoundingClientRect();
+      const totalHeightCss = node.scrollHeight;
+
       const canvas = await html2canvas(node, { scale: 2, useCORS: true });
-      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const scale = canvas.width / node.offsetWidth;
 
       const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
+      const pageWidthPt = pdf.internal.pageSize.getWidth();
+      const pageHeightPt = pdf.internal.pageSize.getHeight();
 
-      const imgWidth = pageWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      // Blocks marked by the template (each experience entry, education
+      // entry, section, etc.) — these are the only points allowed to sit
+      // right before a page break. Anything inside a block stays intact.
+      const blocks = Array.from(node.querySelectorAll<HTMLElement>('[data-pdf-block]'))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { top: r.top - nodeRect.top, bottom: r.bottom - nodeRect.top };
+        })
+        .sort((a, b) => a.top - b.top);
 
-      let heightLeft = imgHeight;
-      let position = 0;
+      let cuts: number[];
 
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      if (blocks.length === 0) {
+        // Fallback for templates with no [data-pdf-block] markers yet:
+        // slice at fixed page-height intervals, same as before. Only
+        // affects templates that were never annotated — not ideal, but
+        // no worse than the old behavior.
+        cuts = [0];
+        let y = pageHeightPt;
+        while (y < totalHeightCss) {
+          cuts.push(y);
+          y += pageHeightPt;
+        }
+        cuts.push(totalHeightCss);
+      } else {
+        const breakYs: number[] = [];
+        let pageStart = 0;
+        for (const block of blocks) {
+          if (block.bottom - pageStart > pageHeightPt) {
+            if (block.top === pageStart) {
+              // A single block taller than one page — nothing to do but
+              // let it overflow; move past it rather than looping forever.
+              pageStart = block.bottom;
+            } else {
+              breakYs.push(block.top);
+              pageStart = block.top;
+            }
+          }
+        }
+        cuts = [0, ...breakYs, totalHeightCss];
+      }
 
-      // If the rendered resume is taller than one A4 page (multi-page
-      // templates), keep shifting the same full-length image upward by
-      // one page-height per additional page — the standard slicing
-      // pattern for html2canvas + jsPDF since there's no native
-      // "paginate this image" API.
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+      for (let i = 0; i < cuts.length - 1; i++) {
+        const yStartCss = cuts[i];
+        const yEndCss = cuts[i + 1];
+        const sliceHeightCss = yEndCss - yStartCss;
+        if (sliceHeightCss <= 0) continue;
+
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = Math.round(sliceHeightCss * scale);
+        const ctx = sliceCanvas.getContext('2d');
+        if (!ctx) continue;
+
+        ctx.drawImage(
+          canvas,
+          0,
+          Math.round(yStartCss * scale),
+          canvas.width,
+          sliceCanvas.height,
+          0,
+          0,
+          canvas.width,
+          sliceCanvas.height
+        );
+
+        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.98);
+        const imgWidthPt = pageWidthPt;
+        const imgHeightPt = (sliceCanvas.height * imgWidthPt) / sliceCanvas.width;
+
+        if (i > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidthPt, imgHeightPt);
       }
 
       pdf.save(`${fileName}-resume.pdf`);

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useResumeStore } from '@/lib/resume-store';
 import { resumeTemplates } from '@/lib/templates';
 import { BUILDER_STEPS } from '@/lib/steps';
-import { countWords } from '@/lib/text';
+import { countWords, countLines } from '@/lib/text';
 
 export default function BuilderLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -32,11 +32,14 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
       case '/builder/experience': {
         // Experience itself is optional — freshers/interns may have none.
         // What's still enforced is that any entry that DOES exist stays
-        // within the selected template's word limit.
+        // within the selected template's character and line-count limits
+        // (word count alone doesn't stop many short garbage lines).
         const template = resumeTemplates.find((t) => t.id === resumeData.templateId);
-        const descriptionWordLimit = template?.experienceDescriptionWordLimit ?? Infinity;
+        const charLimit = template?.experienceDescriptionCharLimit ?? Infinity;
+        const maxLines = template?.experienceDescriptionMaxLines ?? Infinity;
         return (resumeData.experience ?? []).every(
-          (exp) => countWords(exp.description) <= descriptionWordLimit
+          (exp) =>
+            exp.description.length <= charLimit && countLines(exp.description) <= maxLines
         );
       }
       case '/builder/education':

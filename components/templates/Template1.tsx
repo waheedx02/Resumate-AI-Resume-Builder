@@ -30,7 +30,7 @@ export default function Template1({ data }: { data: ResumeData }) {
   return (
     <div className="bg-white text-slate-800 font-sans min-h-[841px] p-9 text-[13px] leading-relaxed">
       {/* ---------------------------- Header ---------------------------- */}
-      <header className="mb-6">
+      <header className="mb-6" data-pdf-block>
         <div className="flex items-start justify-between gap-6">
           <div>
             <h1 className="text-[27px] font-bold text-slate-900 leading-tight tracking-tight">
@@ -64,7 +64,7 @@ export default function Template1({ data }: { data: ResumeData }) {
 
       {/* --------------------------- Summary ---------------------------- */}
       {summary && (
-        <section className="mb-5">
+        <section className="mb-5" data-pdf-block>
           <SectionTitle>Professional Summary</SectionTitle>
           <p className="text-slate-700 text-[12.5px] leading-relaxed">{summary}</p>
         </section>
@@ -76,7 +76,7 @@ export default function Template1({ data }: { data: ResumeData }) {
           <SectionTitle>Work Experience</SectionTitle>
           <div className="space-y-3.5">
             {experience.map((exp) => (
-              <div key={exp.id} className="relative pl-4">
+              <div key={exp.id} className="relative pl-4" data-pdf-block>
                 {/* Timeline dot + line */}
                 <span className="absolute left-0 top-[6px] h-[7px] w-[7px] rounded-full bg-blue-700" />
                 <span className="absolute left-[3px] top-[16px] bottom-0 w-px bg-blue-100" />
@@ -115,7 +115,7 @@ export default function Template1({ data }: { data: ResumeData }) {
           <SectionTitle>Education</SectionTitle>
           <div className="space-y-2">
             {education.map((ed) => (
-              <div key={ed.id} className="flex justify-between items-baseline">
+              <div key={ed.id} className="flex justify-between items-baseline" data-pdf-block>
                 <div>
                   <span className="font-semibold text-slate-900">{ed.degree}</span>
                   <span className="text-slate-600"> — {ed.institution}</span>
@@ -131,7 +131,7 @@ export default function Template1({ data }: { data: ResumeData }) {
 
       {/* ---------------------------- Skills ---------------------------- */}
       {skills?.length > 0 && (
-        <section className="mb-5">
+        <section className="mb-5" data-pdf-block>
           <SectionTitle>Skills</SectionTitle>
           <div className="flex flex-wrap gap-1.5">
             {skills.map((s, i) => (
@@ -148,14 +148,14 @@ export default function Template1({ data }: { data: ResumeData }) {
 
       {/* ----------------------- Tools & Laugauges --------------------------- */}
       {(tools?.length ?? 0) > 0 && (
-        <section className="mb-5">
+        <section className="mb-5" data-pdf-block>
           <SectionTitle>Tools & Technologies</SectionTitle>
           <p className="text-slate-700">{tools?.join(" · ")}</p>
         </section>
       )}
 
       {(languages?.length ?? 0) > 0 && (
-        <section>
+        <section data-pdf-block>
           <SectionTitle>Languages</SectionTitle>
           <p className="text-slate-700">{languages?.join(" · ")}</p>
         </section>

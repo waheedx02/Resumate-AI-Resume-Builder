@@ -8,11 +8,15 @@ export const resumeTemplates: TemplateConfig[] = [
     badge: 'Popular',
     requiresProfilePic: false,
     maxSkills: 10,
-    maxTools: 6,
+    maxTools: 10,
     maxExperienceEntries: 4,
     maxEducationEntries: 4, // e.g. high school, college, graduation, masters
     summaryWordLimit: 45,
-    experienceDescriptionWordLimit: 30,
+    // ~180 characters is roughly one to two lines at this template's font
+    // size and column width — enough for a real achievement statement,
+    // not enough for a wall of text.
+    experienceDescriptionCharLimit: 180,
+    experienceDescriptionMaxLines: 3,
     // Single-column layout flows onto a second page cleanly — no sidebar
     // to break or leave half-empty.
     supportsMultiPage: true,
@@ -26,12 +30,16 @@ export const resumeTemplates: TemplateConfig[] = [
     badge: 'New',
     requiresProfilePic: true,
     maxSkills: 10,
-    maxTools: 4,
+    // NOTE: Template2.tsx has no Tools section in its JSX yet, so this cap
+    // has no visual effect until that section is added — flagged for
+    // Claude/you to revisit rather than silently capping unused data.
+    maxTools: 6,
     maxExperienceEntries: 3,
     maxEducationEntries: 3, // tighter than template-1: shares the same main
     // column with Experience, no dedicated sidebar space for it.
     summaryWordLimit: 40,
-    experienceDescriptionWordLimit: 25,
+    experienceDescriptionCharLimit: 150,
+    experienceDescriptionMaxLines: 2,
     // Sidebar layout doesn't split across pages cleanly — stays single-page.
     supportsMultiPage: false,
   },

@@ -16,7 +16,13 @@ export interface TemplateConfig {
   maxExperienceEntries: number; // the "comfortable, stays on one page" count
   maxEducationEntries: number; // same idea, for education entries
   summaryWordLimit: number;
-  experienceDescriptionWordLimit: number;
+  // Character limit (not word count) for an experience bullet's text,
+  // plus a separate cap on how many newline-separated bullet lines a
+  // description can have. Word count alone doesn't stop someone from
+  // entering many short garbage lines — line count is what actually
+  // drives rendered height.
+  experienceDescriptionCharLimit: number;
+  experienceDescriptionMaxLines: number;
 
   // Whether this layout degrades gracefully onto a second A4 page (e.g. a
   // single-column layout) vs. one that would look broken multi-page (e.g.
@@ -48,7 +54,7 @@ export interface Experience {
   company: string; // Renamed from companyName to match usage across the app
   startDate: string;
   endDate: string;
-  description: string; // This is where we'll enforce the word limit in the UI
+  description: string; // This is where we'll enforce the char/line limits in the UI
 }
 
 // 4. Education

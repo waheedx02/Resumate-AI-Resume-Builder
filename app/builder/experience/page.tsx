@@ -6,7 +6,7 @@ import { Sparkles, Plus, Trash2, Briefcase, AlertCircle, Pencil, Check, Info } f
 import { useResumeStore } from '@/lib/resume-store';
 import { resumeTemplates } from '@/lib/templates';
 import { useBuilderStep } from '@/lib/steps';
-import { countWords } from '@/lib/text';
+import { countLines } from '@/lib/text';
 import type { Experience } from '@/types/resume';
 
 function makeEmptyExperience(): Experience {
@@ -30,7 +30,8 @@ export default function ExperienceStep() {
 
   const selectedTemplate = resumeTemplates.find((t) => t.id === resumeData.templateId);
   const singlePageMax = selectedTemplate?.maxExperienceEntries ?? 4;
-  const descriptionWordLimit = selectedTemplate?.experienceDescriptionWordLimit ?? 30;
+  const descriptionCharLimit = selectedTemplate?.experienceDescriptionCharLimit ?? 180;
+  const descriptionMaxLines = selectedTemplate?.experienceDescriptionMaxLines ?? 3;
   const supportsMultiPage = selectedTemplate?.supportsMultiPage ?? false;
   const multiPageMax = selectedTemplate?.multiPageMaxExperienceEntries ?? singlePageMax;
 
@@ -131,8 +132,11 @@ export default function ExperienceStep() {
       {/* ---------- Experience entries ---------- */}
       <div className="space-y-5">
         {experience.map((exp, i) => {
-          const wordCount = countWords(exp.description);
-          const overLimit = wordCount > descriptionWordLimit;
+          const charCount = exp.description.length;
+          const lineCount = countLines(exp.description);
+          const overCharLimit = charCount > descriptionCharLimit;
+          const overLineLimit = lineCount > descriptionMaxLines;
+          const overLimit = overCharLimit || overLineLimit;
           const isEditing = editingIds.has(exp.id);
           const canMarkDone = Boolean(exp.role && exp.company) && !overLimit;
 
@@ -248,7 +252,7 @@ export default function ExperienceStep() {
 
               <Field
                 label="Description"
-                hint="One achievement per line. Bullet points render automatically."
+                hint={`One achievement per line. Bullet points render automatically. Max ${descriptionMaxLines} lines.`}
               >
                 <textarea
                   value={exp.description}
@@ -264,13 +268,15 @@ export default function ExperienceStep() {
                   {overLimit ? (
                     <p className="flex items-center gap-1 text-[11px] text-red-400">
                       <AlertCircle size={12} />
-                      {wordCount - descriptionWordLimit} words over the limit — trim it to continue.
+                      {overLineLimit
+                        ? `Too many lines — max ${descriptionMaxLines}, trim to continue.`
+                        : `${charCount - descriptionCharLimit} characters over the limit — trim it to continue.`}
                     </p>
                   ) : (
                     <span />
                   )}
                   <p className={`text-[11px] ${overLimit ? 'text-red-400' : 'text-slate-500'}`}>
-                    {wordCount}/{descriptionWordLimit} words
+                    {charCount}/{descriptionCharLimit} chars · {lineCount}/{descriptionMaxLines} lines
                   </p>
                 </div>
               </Field>
@@ -287,7 +293,7 @@ export default function ExperienceStep() {
                 {!canMarkDone && (
                   <p className="text-[11px] text-slate-500 mt-1.5">
                     {overLimit
-                      ? 'Get the description under the word limit to mark this done.'
+                      ? 'Get the description within the character/line limit to mark this done.'
                       : 'Add a job title and company to mark this done.'}
                   </p>
                 )}
