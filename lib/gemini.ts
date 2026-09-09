@@ -83,11 +83,11 @@ export async function generateProfessionalSummary(input: SummaryPromptInput): Pr
   const ai = getClient();
   const prompt = buildPrompt(input);
 
-  // "gemini-flash-latest" tracks the current fast-tier model rather than
+  // "gemini-2.5-flash" tracks the current fast-tier model rather than
   // pinning a version that may be retired later — swap for a pinned model
   // id (e.g. "gemini-2.5-flash") if you need reproducible output.
   const response = await ai.models.generateContent({
-    model: 'gemini-flash-latest',
+    model: 'gemini-3.6-flash',
     contents: prompt,
   });
 

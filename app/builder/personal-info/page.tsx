@@ -57,7 +57,7 @@ export default function PersonalInfoStep() {
     <div className="max-w-2xl mx-auto px-4 pb-12">
       {/* ---------- Header ---------- */}
       <div className="text-center space-y-4 mb-10">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-semibold rounded-full border border-[#10B981]/20">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-400/10 text-teal-400 text-xs font-semibold rounded-full border border-[#10B981]/20">
           <Sparkles size={12} /> Step {index + 1} of {total}
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
