@@ -15,7 +15,7 @@ export const resumeTemplates: TemplateConfig[] = [
     // ~180 characters is roughly one to two lines at this template's font
     // size and column width — enough for a real achievement statement,
     // not enough for a wall of text.
-    experienceDescriptionCharLimit: 600,
+    experienceDescriptionCharLimit: 200,
     experienceDescriptionMaxLines: 3,
     // Single-column layout flows onto a second page cleanly — no sidebar
     // to break or leave half-empty.
