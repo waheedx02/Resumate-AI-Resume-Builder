@@ -7,6 +7,31 @@ import { useBuilderStep } from '@/lib/steps';
 import DynamicTemplateRenderer from '@/components/templates/DynamicTemplateRenderer';
 
 const DOC_WIDTH = 595; // A4 width in points, matches the templates' own layout math
+const PDF_EXPORT_SCALE = 3;
+const PNG_QUANT_LEVELS = 256;
+
+// Rounds each RGB channel to a small set of discrete levels. Doesn't blur or
+// resample anything spatially — pixels stay exactly where they are, at full
+// resolution. It just collapses the near-white/near-black anti-aliasing
+// noise around text edges into repeated values, which is what actually lets
+// PNG's DEFLATE compressor do its job on a page that's mostly text.
+// levels is clamped to [2, 256] — 256 is full 8-bit color, so higher values
+// would just be wasted rounding with no effect on output.
+function quantizeCanvas(canvas: HTMLCanvasElement, levels: number) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const clampedLevels = Math.min(Math.max(Math.round(levels), 2), 256);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imageData.data;
+  const step = 255 / (clampedLevels - 1);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = Math.round(data[i] / step) * step;
+    data[i + 1] = Math.round(data[i + 1] / step) * step;
+    data[i + 2] = Math.round(data[i + 2] / step) * step;
+    // alpha left untouched
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
 
 export default function PreviewStep() {
   const resumeData = useResumeStore((state) => state.resumeData);
@@ -34,22 +59,21 @@ export default function PreviewStep() {
       const nodeRect = node.getBoundingClientRect();
       const totalHeightCss = node.scrollHeight;
 
-      const canvas = await html2canvas(node, { scale: 2, useCORS: true });
+      const canvas = await html2canvas(node, {
+        scale: PDF_EXPORT_SCALE,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+      });
       const scale = canvas.width / node.offsetWidth;
 
-      const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait' });
+      const pdf = new jsPDF({
+        unit: 'pt',
+        format: 'a4',
+        orientation: 'portrait',
+        compress: true,
+      });
       const pageWidthPt = pdf.internal.pageSize.getWidth();
       const pageHeightPt = pdf.internal.pageSize.getHeight();
-
-      // Page 1's top padding comes for free — it's baked into the
-      // rendered image itself (the template's own p-9 padding sits above
-      // the header). A continuation page starts exactly at a block's top
-      // edge with no such padding, so it'd otherwise sit flush against
-      // the page edge. This margin is reserved in the height budget
-      // itself (not just added visually), so a page can never end up
-      // with more content than actually fits once the margin is added.
-      const TOP_MARGIN_PT = 36; // matches the templates' own p-9 (~36px) padding
-      const usablePageHeightPt = pageHeightPt - TOP_MARGIN_PT;
 
       // Blocks marked by the template (each experience entry, education
       // entry, section, etc.) — these are the only points allowed to sit
@@ -65,20 +89,21 @@ export default function PreviewStep() {
 
       if (blocks.length === 0) {
         // Fallback for templates with no [data-pdf-block] markers yet:
-        // slice at fixed page-height intervals. Only affects templates
-        // that were never annotated — not ideal, but no worse than before.
+        // slice at fixed page-height intervals, same as before. Only
+        // affects templates that were never annotated — not ideal, but
+        // no worse than the old behavior.
         cuts = [0];
-        let y = usablePageHeightPt;
+        let y = pageHeightPt;
         while (y < totalHeightCss) {
           cuts.push(y);
-          y += usablePageHeightPt;
+          y += pageHeightPt;
         }
         cuts.push(totalHeightCss);
       } else {
         const breakYs: number[] = [];
         let pageStart = 0;
         for (const block of blocks) {
-          if (block.bottom - pageStart > usablePageHeightPt) {
+          if (block.bottom - pageStart > pageHeightPt) {
             if (block.top === pageStart) {
               // A single block taller than one page — nothing to do but
               // let it overflow; move past it rather than looping forever.
@@ -116,16 +141,14 @@ export default function PreviewStep() {
           sliceCanvas.height
         );
 
-        const imgData = sliceCanvas.toDataURL('image/jpeg', 0.98);
+        quantizeCanvas(sliceCanvas, PNG_QUANT_LEVELS);
+
+        const imgData = sliceCanvas.toDataURL('image/png');
         const imgWidthPt = pageWidthPt;
         const imgHeightPt = (sliceCanvas.height * imgWidthPt) / sliceCanvas.width;
 
         if (i > 0) pdf.addPage();
-        // Page 1 (i === 0) already has its top padding baked into the
-        // image, so it's placed flush at y=0. Every continuation page
-        // gets the reserved top margin as a real offset.
-        const yOffsetPt = i === 0 ? 0 : TOP_MARGIN_PT;
-        pdf.addImage(imgData, 'JPEG', 0, yOffsetPt, imgWidthPt, imgHeightPt);
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidthPt, imgHeightPt);
       }
 
       pdf.save(`${fileName}-resume.pdf`);
