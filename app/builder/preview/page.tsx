@@ -41,6 +41,16 @@ export default function PreviewStep() {
       const pageWidthPt = pdf.internal.pageSize.getWidth();
       const pageHeightPt = pdf.internal.pageSize.getHeight();
 
+      // Page 1's top padding comes for free — it's baked into the
+      // rendered image itself (the template's own p-9 padding sits above
+      // the header). A continuation page starts exactly at a block's top
+      // edge with no such padding, so it'd otherwise sit flush against
+      // the page edge. This margin is reserved in the height budget
+      // itself (not just added visually), so a page can never end up
+      // with more content than actually fits once the margin is added.
+      const TOP_MARGIN_PT = 36; // matches the templates' own p-9 (~36px) padding
+      const usablePageHeightPt = pageHeightPt - TOP_MARGIN_PT;
+
       // Blocks marked by the template (each experience entry, education
       // entry, section, etc.) — these are the only points allowed to sit
       // right before a page break. Anything inside a block stays intact.
@@ -55,21 +65,20 @@ export default function PreviewStep() {
 
       if (blocks.length === 0) {
         // Fallback for templates with no [data-pdf-block] markers yet:
-        // slice at fixed page-height intervals, same as before. Only
-        // affects templates that were never annotated — not ideal, but
-        // no worse than the old behavior.
+        // slice at fixed page-height intervals. Only affects templates
+        // that were never annotated — not ideal, but no worse than before.
         cuts = [0];
-        let y = pageHeightPt;
+        let y = usablePageHeightPt;
         while (y < totalHeightCss) {
           cuts.push(y);
-          y += pageHeightPt;
+          y += usablePageHeightPt;
         }
         cuts.push(totalHeightCss);
       } else {
         const breakYs: number[] = [];
         let pageStart = 0;
         for (const block of blocks) {
-          if (block.bottom - pageStart > pageHeightPt) {
+          if (block.bottom - pageStart > usablePageHeightPt) {
             if (block.top === pageStart) {
               // A single block taller than one page — nothing to do but
               // let it overflow; move past it rather than looping forever.
@@ -112,7 +121,11 @@ export default function PreviewStep() {
         const imgHeightPt = (sliceCanvas.height * imgWidthPt) / sliceCanvas.width;
 
         if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidthPt, imgHeightPt);
+        // Page 1 (i === 0) already has its top padding baked into the
+        // image, so it's placed flush at y=0. Every continuation page
+        // gets the reserved top margin as a real offset.
+        const yOffsetPt = i === 0 ? 0 : TOP_MARGIN_PT;
+        pdf.addImage(imgData, 'JPEG', 0, yOffsetPt, imgWidthPt, imgHeightPt);
       }
 
       pdf.save(`${fileName}-resume.pdf`);

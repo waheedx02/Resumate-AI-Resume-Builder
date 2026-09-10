@@ -115,9 +115,9 @@ export default function LandingPage() {
 
           <button
             onClick={go}
-            className="flex items-center gap-1.5 bg-teal-400 text-slate-950 text-sm font-bold px-4 py-2 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20"
+            className="flex items-center gap-1.5 bg-teal-400 text-slate-950 text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl hover:bg-teal-300 transition-all shadow-md sm:shadow-lg shadow-teal-400/20 whitespace-nowrap"
           >
-            Build Your Resume — Free <ArrowRight size={14} />
+            Build Your Resume — Free <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           </button>
         </div>
       </nav>
