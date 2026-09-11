@@ -1,17 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   ArrowRight, Sparkles, FileText, Zap, Eye, Download, CheckCircle2,
   LayoutTemplate, User, Briefcase, GraduationCap, Wand2, ListChecks,
   ShieldCheck, Star, ChevronDown,
 } from 'lucide-react';
-
-/* ------------------------------------------------------------------ */
-/*  Config                                                             */
-/* ------------------------------------------------------------------ */
-const START_URL = '/builder/templates';
+import  Link  from 'next/link';
 
 const FEATURES = [
   {
@@ -79,7 +74,6 @@ const FAQS = [
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 export default function LandingPage() {
-  const router = useRouter();
   const [showSticky, setShowSticky] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -89,8 +83,6 @@ export default function LandingPage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const go = () => router.push(START_URL);
 
   return (
     <div className="min-h-screen bg-[#0B1220] text-slate-200 font-sans overflow-x-hidden">
@@ -113,12 +105,12 @@ export default function LandingPage() {
             <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </div>
 
-          <button
-            onClick={go}
+          <Link
+            href="/builder/templates"
             className="flex items-center gap-1.5 bg-teal-400 text-slate-950 text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl hover:bg-teal-300 transition-all shadow-md sm:shadow-lg shadow-teal-400/20 whitespace-nowrap"
           >
             Build Your Resume — Free <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          </button>
+          </Link>
         </div>
       </nav>
 
@@ -146,15 +138,15 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
-              onClick={go}
+            <Link
+              href="/builder/templates"
               className="group flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-7 py-3.5 rounded-xl hover:bg-teal-300 transition-all shadow-xl shadow-teal-400/25 text-base"
             >
               Build Your Resume — Free
               <ArrowRight size={17} className="group-hover:translate-x-0.5 transition-transform" />
-            </button>
+            </Link>
             <a
-              href="#templates"
+              href="/builder/templates"
               className="flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold text-slate-200 border border-slate-700 bg-slate-900/60 hover:bg-slate-800 hover:border-slate-600 transition-all"
             >
               <LayoutTemplate size={15} /> See templates
@@ -285,12 +277,12 @@ export default function LandingPage() {
           </div>
 
           <div className="text-center mt-10">
-            <button
-              onClick={go}
+            <Link
+              href="/builder/templates"
               className="inline-flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-7 py-3 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20"
             >
               Start step 1 now <ArrowRight size={15} />
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -315,9 +307,9 @@ export default function LandingPage() {
               { name: 'Modern Professional', tag: 'Bold header · Accent sections', badge: 'Most popular' },
               { name: 'Classic Minimalist', tag: 'Two-column sidebar · Timeless', badge: 'New' },
             ].map((t) => (
-              <button
+              <Link
                 key={t.name}
-                onClick={go}
+                href="/builder/templates"
                 className="group text-left bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden hover:border-teal-400/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-400/5"
               >
                 <div className="relative h-44 bg-white">
@@ -347,7 +339,7 @@ export default function LandingPage() {
                   </div>
                   <ArrowRight size={16} className="text-slate-500 group-hover:text-teal-300 group-hover:translate-x-1 transition-all" />
                 </div>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -399,12 +391,12 @@ export default function LandingPage() {
           <p className="relative text-slate-400 text-sm max-w-md mx-auto">
             It takes about 10 minutes. It&apos;s free. There&apos;s really no reason to put it off any longer.
           </p>
-          <button
-            onClick={go}
+          <Link
+            href="/builder/templates"
             className="relative inline-flex items-center gap-2 bg-teal-400 text-slate-950 font-bold px-8 py-4 rounded-xl hover:bg-teal-300 transition-all shadow-xl shadow-teal-400/25 text-base"
           >
             Build Your Resume — Free <ArrowRight size={17} />
-          </button>
+          </Link>
         </div>
       </section>
 
@@ -441,12 +433,12 @@ export default function LandingPage() {
                 <p className="text-slate-500 text-[11.5px] truncate">Free forever · No sign-up · ATS-friendly PDF</p>
               </div>
             </div>
-            <button
-              onClick={go}
+            <Link
+              href="/builder/templates"
               className="flex items-center gap-2 bg-teal-400 text-slate-950 text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-teal-300 transition-all shadow-lg shadow-teal-400/20 shrink-0"
             >
               Create Resume <ArrowRight size={14} />
-            </button>
+            </Link>
           </div>
         </div>
       </div>

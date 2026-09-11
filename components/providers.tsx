@@ -7,7 +7,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <ProgressProvider
       height="3px"
       color="#2DD4BF"
-      options={{ showSpinner: false }}
+      options={{ 
+        showSpinner: false,
+        minimum: 0.1, // Starts bar noticeably filled right away
+      }}
       shallowRouting
     >
       {children}
