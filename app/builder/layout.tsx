@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTransition } from 'react';
+import { Loader2 } from "lucide-react";
 import { useResumeStore } from '@/lib/resume-store';
 import { resumeTemplates } from '@/lib/templates';
 import { BUILDER_STEPS } from '@/lib/steps';
@@ -11,6 +13,7 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
   const pathname = usePathname();
   const router = useRouter();
 
+  const [isPending, startTransition] = useTransition();
   const resumeData = useResumeStore((state) => state.resumeData);
 
   const currentStepIndex = BUILDER_STEPS.findIndex((step) => step.path === pathname);
@@ -57,10 +60,12 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
   };
 
   const handleNext = () => {
-    if (currentStepIndex < BUILDER_STEPS.length - 1) {
-      router.push(BUILDER_STEPS[currentStepIndex + 1].path);
-    }
-  };
+      if (currentStepIndex < BUILDER_STEPS.length - 1) {
+        startTransition(() => {
+          router.push(BUILDER_STEPS[currentStepIndex + 1].path);
+        });
+      }
+    };
 
   const handleBack = () => {
     if (currentStepIndex > 0) {
@@ -150,10 +155,17 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
 
           <button
             onClick={handleNext}
-            disabled={isNextDisabled || currentStepIndex >= BUILDER_STEPS.length - 1}
-            className="px-6 py-2.5 rounded-lg bg-teal-400 text-slate-950 hover:bg-teal-500 transition text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={isNextDisabled || currentStepIndex >= BUILDER_STEPS.length - 1 || isPending}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-teal-400 text-slate-950 hover:bg-[#0EA5E9] transition text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Continue →
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Loading...</span>
+              </>
+            ) : (
+              <span>Continue →</span>
+            )}
           </button>
         </div>
       </footer>
